@@ -1,0 +1,22 @@
+# Student Grade Manager
+
+A dependency-free Python CLI for managing student grades, calculating averages, and ranking students. Requires Python 3.8 or later.
+
+## Quick start
+
+```sh
+python3 main.py add 101 "Example Student"
+python3 main.py score 101 Math 85
+python3 main.py score 101 Python 95
+python3 main.py report
+```
+
+Scores must be between 0 and 100. The report uses an unweighted average and a simple A–F grading scale (not an official university CGPA calculation). Students without scores are excluded from rankings.
+
+Use `--file example.json` before the command to select a different local data file. Do not commit real student records.
+
+## Tests
+
+```sh
+python3 -m unittest -v
+```
