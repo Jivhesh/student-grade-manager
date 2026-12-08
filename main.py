@@ -16,7 +16,8 @@ def main():
     score.add_argument("id")
     score.add_argument("subject")
     score.add_argument("value", type=float)
-    commands.add_parser("report")
+    report = commands.add_parser("report")
+    report.add_argument("--subject", help="Rank students by this subject's score")
     args = parser.parse_args()
     try:
         book = load(args.file)
@@ -27,7 +28,10 @@ def main():
             book.set_score(args.id, args.subject, args.value)
             save(book, args.file)
         else:
-            print(render_report(book))
+            subject = args.subject.strip() if args.subject is not None else None
+            if subject == "":
+                raise ValueError("Subject cannot be empty")
+            print(render_report(book, subject))
     except (ValueError, OSError, KeyError, AttributeError, TypeError) as exc:
         parser.exit(1, f"Error: {exc}\n")
 
