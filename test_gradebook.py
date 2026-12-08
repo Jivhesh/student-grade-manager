@@ -4,7 +4,7 @@ from pathlib import Path
 
 from gradebook import Gradebook
 from grades import average, letter_grade
-from reports import leaderboard
+from reports import leaderboard, render_report
 from storage import load, save
 
 
@@ -37,6 +37,19 @@ class GradebookTests(unittest.TestCase):
         self.book.set_score("1", "Math", 70)
         self.book.set_score("2", "Math", 95)
         self.assertEqual([row[0] for row in leaderboard(self.book)], ["2", "1"])
+
+    def test_subject_report_rank_and_missing_scores(self):
+        self.book.add_student("2", "Ravi")
+        self.book.add_student("3", "Nila")
+        self.book.set_score("1", "Math", 0)
+        self.book.set_score("1", "Python", 100)
+        self.book.set_score("2", "Math", 40)
+        self.book.set_score("3", "Python", 90)
+        self.assertEqual([row[0] for row in leaderboard(self.book)], ["3", "1", "2"])
+        self.assertEqual(leaderboard(self.book, "Math"), [
+            ("2", "Ravi", 40, "F"), ("1", "Asha", 0, "F")
+        ])
+        self.assertEqual(render_report(self.book, "History"), "No scores recorded for History.")
 
     def test_storage_roundtrip(self):
         self.book.set_score("1", "Math", 85)
