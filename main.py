@@ -1,7 +1,7 @@
 """Command-line interface for the grade manager."""
 
 import argparse
-from reports import render_report
+from reports import render_report, render_student_report
 from storage import load, save
 
 
@@ -17,7 +17,9 @@ def main():
     score.add_argument("subject")
     score.add_argument("value", type=float)
     report = commands.add_parser("report")
-    report.add_argument("--subject", help="Rank students by this subject's score")
+    report_filter = report.add_mutually_exclusive_group()
+    report_filter.add_argument("--subject", help="Rank students by this subject's score")
+    report_filter.add_argument("--student", metavar="ID", help="Show one student's subject grades")
     args = parser.parse_args()
     try:
         book = load(args.file)
@@ -27,6 +29,8 @@ def main():
         elif args.command == "score":
             book.set_score(args.id, args.subject, args.value)
             save(book, args.file)
+        elif args.student is not None:
+            print(render_student_report(book, args.student.strip()))
         else:
             subject = args.subject.strip() if args.subject is not None else None
             if subject == "":
