@@ -20,3 +20,16 @@ def render_report(book, subject=None):
             return f"No scores recorded for {subject}."
         return "No graded students yet."
     return "\n".join(f"{sid}: {name} — {score:.2f}% ({grade})" for sid, name, score, grade in rows)
+
+
+def render_student_report(book, student_id):
+    overall = book.student_average(student_id)
+    record = book.students[student_id]
+    lines = [f"{student_id}: {record['name']}"]
+    if overall is None:
+        return "\n".join(lines + ["No scores recorded."])
+
+    for subject, score in sorted(record["scores"].items()):
+        lines.append(f"{subject}: {score:.2f}% ({letter_grade(score)})")
+    lines.append(f"Average: {overall:.2f}% ({letter_grade(overall)})")
+    return "\n".join(lines)
