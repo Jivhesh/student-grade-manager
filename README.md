@@ -9,9 +9,12 @@ python3 main.py add 101 "Example Student"
 python3 main.py score 101 Math 85
 python3 main.py score 101 Python 95
 python3 main.py report
+python3 main.py report --subject Math
 ```
 
 Scores must be between 0 and 100. The report uses an unweighted average and a simple A–F grading scale (not an official university CGPA calculation). Students without scores are excluded from rankings.
+
+Use `report --subject Math` to rank students by their Math score only. Subject names are case-sensitive, and students without a score in the selected subject are omitted.
 
 Use `--file example.json` before the command to select a different local data file. Do not commit real student records.
 
