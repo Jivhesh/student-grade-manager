@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from gradebook import Gradebook
 from grades import average, letter_grade
@@ -57,6 +58,27 @@ class GradebookTests(unittest.TestCase):
             path = Path(folder) / "grades.json"
             save(self.book, path)
             self.assertEqual(load(path).students, self.book.students)
+
+    def test_save_replaces_existing_gradebook(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "grades.json"
+            save(self.book, path)
+            self.book.set_score("1", "Math", 98)
+            save(self.book, path)
+            self.assertEqual(load(path).students, self.book.students)
+            self.assertEqual(list(Path(folder).iterdir()), [path])
+
+    def test_save_failure_preserves_existing_gradebook(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "grades.json"
+            save(self.book, path)
+            original = path.read_bytes()
+            self.book.set_score("1", "Math", 98)
+            with patch("storage.os.replace", side_effect=OSError("replace failed")):
+                with self.assertRaises(OSError):
+                    save(self.book, path)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(list(Path(folder).iterdir()), [path])
 
 
 if __name__ == "__main__":
