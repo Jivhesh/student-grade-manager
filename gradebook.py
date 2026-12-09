@@ -14,6 +14,7 @@ class Gradebook:
         self.students[student_id] = {"name": name, "scores": {}}
 
     def set_score(self, student_id, subject, score):
+        student_id = student_id.strip()
         if student_id not in self.students:
             raise ValueError("Unknown student ID")
         subject = subject.strip()
@@ -22,6 +23,7 @@ class Gradebook:
         self.students[student_id]["scores"][subject] = validate_score(score)
 
     def student_average(self, student_id):
+        student_id = student_id.strip()
         if student_id not in self.students:
             raise ValueError("Unknown student ID")
         return average(self.students[student_id]["scores"].values())
