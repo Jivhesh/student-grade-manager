@@ -34,6 +34,12 @@ class GradebookTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.book.add_student("1", "Other")
 
+    def test_student_ids_are_trimmed_for_score_and_average(self):
+        self.book.add_student(" 002 ", "Ravi")
+        self.book.set_score(" 002 ", "Math", 88)
+        self.assertEqual(self.book.student_average(" 002 "), 88)
+        self.assertEqual(self.book.students["002"]["scores"], {"Math": 88})
+
     def test_leaderboard(self):
         self.book.add_student("2", "Ravi")
         self.book.set_score("1", "Math", 70)
