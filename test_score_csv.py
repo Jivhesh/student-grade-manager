@@ -42,3 +42,10 @@ class ScoreImportTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("CSV line 3: Unknown student ID", result.stderr)
         self.assertEqual(self.gradebook.read_bytes(), original)
+
+    def test_unterminated_quoted_field_does_not_save_earlier_rows(self):
+        original = self.gradebook.read_bytes()
+        result = self.run_import('student_id,subject,score\n101,Math,90\n101,"Art,88\n')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("CSV line 3:", result.stderr)
+        self.assertEqual(self.gradebook.read_bytes(), original)
