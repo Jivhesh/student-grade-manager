@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -39,6 +40,14 @@ class GradebookTests(unittest.TestCase):
         self.assertEqual(self.book.student_average(" 002 "), 88)
         self.assertEqual(self.book.students["002"]["scores"], {"Math": 88})
 
+    def test_blank_id_cannot_update_an_existing_score(self):
+        self.book.set_score("1", "Math", 75)
+        with self.assertRaisesRegex(ValueError, "Unknown student ID"):
+            self.book.set_score("  ", "Math", 100)
+        with self.assertRaisesRegex(ValueError, "Unknown student ID"):
+            self.book.student_average("  ")
+        self.assertEqual(self.book.student_average("1"), 75)
+
     def test_leaderboard(self):
         self.book.add_student("2", "Ravi")
         self.book.set_score("1", "Math", 70)
@@ -64,6 +73,26 @@ class GradebookTests(unittest.TestCase):
             path = Path(folder) / "grades.json"
             save(self.book, path)
             self.assertEqual(load(path).students, self.book.students)
+
+    def test_invalid_gradebook_identifies_file_and_student(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "grades.json"
+            for record in [
+                {"name": "Asha", "scores": []},
+                {"name": "Asha", "scores": {"Math": 10**400}},
+                {"name": None, "scores": {}},
+            ]:
+                with self.subTest(record=record):
+                    path.write_text(json.dumps({"101": record}), encoding="utf-8")
+                    with self.assertRaisesRegex(ValueError, "grades.json, student '101'"):
+                        load(path)
+
+    def test_invalid_root_identifies_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "grades.json"
+            path.write_text("[]", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "grades.json: expected an object"):
+                load(path)
 
     def test_save_replaces_existing_gradebook(self):
         with tempfile.TemporaryDirectory() as folder:
