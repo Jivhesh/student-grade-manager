@@ -21,6 +21,18 @@ Use `report --student 101` to see one student's scores, letter grades, and avera
 
 Use `--file example.json` before the command to select a different local data file. Do not commit real student records.
 
+## Import scores from CSV
+
+Create a UTF-8 CSV with the header `student_id,subject,score`. Add students before importing their scores. For example:
+
+```csv
+student_id,subject,score
+101,Math,85
+101,Python,95
+```
+
+Run `python3 main.py import-scores scores.csv`. Later rows replace earlier scores for the same student and subject. A failed import leaves the saved gradebook untouched.
+
 ## Tests
 
 ```sh
