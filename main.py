@@ -1,7 +1,7 @@
 """Command-line interface for the grade manager."""
 
 import argparse
-from reports import render_report
+from reports import render_report, render_student_report
 from score_csv import import_scores
 from storage import load, save
 
@@ -20,7 +20,9 @@ def main():
     score_import = commands.add_parser("import-scores", help="Import scores from a CSV file")
     score_import.add_argument("csv_path")
     report = commands.add_parser("report")
-    report.add_argument("--subject", help="Rank students by this subject's score")
+    report_filter = report.add_mutually_exclusive_group()
+    report_filter.add_argument("--subject", help="Rank students by this subject's score")
+    report_filter.add_argument("--student", metavar="ID", help="Show one student's subject grades")
     args = parser.parse_args()
     try:
         book = load(args.file)
@@ -35,6 +37,8 @@ def main():
             if count:
                 save(book, args.file)
             print(f"Imported {count} score rows.")
+        elif args.student is not None:
+            print(render_student_report(book, args.student.strip()))
         else:
             subject = args.subject.strip() if args.subject is not None else None
             if subject == "":
