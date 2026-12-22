@@ -47,3 +47,8 @@ class StudentReportTests(unittest.TestCase):
         result = self.run_report("--student", "101", "--subject", "Math")
         self.assertEqual(result.returncode, 2)
         self.assertIn("not allowed with argument", result.stderr)
+
+    def test_padded_student_id_uses_the_saved_id_in_the_heading(self):
+        result = self.run_report("--student", " 101 ")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.splitlines()[0], "101: Asha")
